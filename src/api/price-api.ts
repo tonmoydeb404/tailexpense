@@ -31,38 +31,43 @@ export async function fetchProductList(): Promise<ProductInfo[]> {
   }));
 }
 
-// 2. 특정 조사일의 생필품 평균 가격 조회 (/getProductPriceInfoSvc — .do 없음)
+// 최근 금요일 조사일 후보 목록 (최신순 자동 탐색용)
+const RECENT_INSPECT_DAYS = [
+  "20261127",
+  "20261120",
+  "20261113",
+  "20261106",
+];
+
+// 2. 특정 조사일의 생필품 평균 가격 조회 (데이터가 있는 최신 조사일 자동 탐색)
 export async function fetchAverageProductPrice(
   inspectDay: string,
   goodId: string
-): Promise<{ avgPrice: number; sampleCount: number }> {
-  const url = `${BASE_URL}/getProductPriceInfoSvc?ServiceKey=${API_KEY}&goodInspectDay=${inspectDay}&goodId=${goodId}`;
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`가격 정보 조회 실패 (HTTP ${response.status})`);
+): Promise<{ avgPrice: number; sampleCount: number; usedDay?: string }> {
+  const daysToTry = Array.from(new Set([inspectDay, ...RECENT_INSPECT_DAYS]));
+
+  for (const day of daysToTry) {
+    const url = `${BASE_URL}/getProductPriceInfoSvc?ServiceKey=${API_KEY}&goodInspectDay=${day}&goodId=${goodId}`;
+    const response = await fetch(url);
+    if (!response.ok) continue;
+
+    const xmlText = await response.text();
+    const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
+
+    const items = Array.from(xmlDoc.querySelectorAll("item"));
+    const prices = items
+      .map((item) => Number(item.querySelector("goodPrice")?.textContent || 0))
+      .filter((price) => price > 0);
+
+    if (prices.length > 0) {
+      const sum = prices.reduce((acc, cur) => acc + cur, 0);
+      return {
+        avgPrice: Math.round(sum / prices.length),
+        sampleCount: prices.length,
+        usedDay: day,
+      };
+    }
   }
 
-  const xmlText = await response.text();
-  const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
-
-  const resultCode = xmlDoc.querySelector("resultCode")?.textContent;
-  if (resultCode && resultCode !== "00") {
-    const resultMsg = xmlDoc.querySelector("resultMsg")?.textContent;
-    throw new Error(`API 오류 (${resultCode}): ${resultMsg}`);
-  }
-
-  const items = Array.from(xmlDoc.querySelectorAll("item"));
-  const prices = items
-    .map((item) => Number(item.querySelector("goodPrice")?.textContent || 0))
-    .filter((price) => price > 0);
-
-  if (prices.length === 0) {
-    return { avgPrice: 0, sampleCount: 0 };
-  }
-
-  const sum = prices.reduce((acc, cur) => acc + cur, 0);
-  return {
-    avgPrice: Math.round(sum / prices.length),
-    sampleCount: prices.length,
-  };
+  return { avgPrice: 0, sampleCount: 0 };
 }
