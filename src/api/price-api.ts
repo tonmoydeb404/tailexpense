@@ -1,51 +1,66 @@
 const BASE_URL = "https://apis.data.go.kr/B551919/ProductPriceInfoService";
 const API_KEY = import.meta.env.VITE_PRICE_API_KEY;
+const INSPECT_DAY = "20220805";
+const SAMPLE_STORE_IDS = ["697", "105", "115", "205", "305"];
 
 export interface ProductInfo {
   goodId: string;
   goodName: string;
 }
 
-// 전국 주요 조사 매장 ID 샘플 (평균가 산출용)
-const SAMPLE_STORE_IDS = ["697", "105", "115", "205", "305"];
-
-// 1. 생필품 상품 목록 조회
+// 1. 실제 가격 데이터가 존재하는 생필품 목록만 조회
 export async function fetchProductList(): Promise<ProductInfo[]> {
-  const url = `${BASE_URL}/getProductInfoSvc.do?ServiceKey=${API_KEY}`;
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`상품 목록 조회 실패 (HTTP ${response.status})`);
+  // 1) 전체 상품명 매핑 가져오기
+  const infoUrl = `${BASE_URL}/getProductInfoSvc.do?ServiceKey=${API_KEY}`;
+  const infoRes = await fetch(infoUrl);
+  if (!infoRes.ok) {
+    throw new Error(`상품 목록 조회 실패 (HTTP ${infoRes.status})`);
+  }
+  const infoXml = new DOMParser().parseFromString(await infoRes.text(), "text/xml");
+  const nameMap = new Map<string, string>();
+  Array.from(infoXml.querySelectorAll("item")).forEach((item) => {
+    const id = item.querySelector("goodId")?.textContent?.trim() || "";
+    const name = item.querySelector("goodName")?.textContent?.trim() || "";
+    if (id && name) nameMap.set(id, name);
+  });
+
+  // 2) 기준 매장(697)의 20220805 실제 가격 데이터에서 유효한 goodId만 추출
+  const priceUrl = `${BASE_URL}/getProductPriceInfoSvc?serviceKey=${API_KEY}&goodInspectDay=${INSPECT_DAY}&entpId=697`;
+  const priceRes = await fetch(priceUrl);
+  if (priceRes.ok) {
+    const priceXml = new DOMParser().parseFromString(await priceRes.text(), "text/xml");
+    const validIds = Array.from(priceXml.querySelectorAll("goodId"))
+      .map((el) => el.textContent?.trim() || "")
+      .filter((id) => id && nameMap.has(id));
+
+    const uniqueValidIds = Array.from(new Set(validIds));
+    if (uniqueValidIds.length > 0) {
+      return uniqueValidIds.map((id) => ({
+        goodId: id,
+        goodName: nameMap.get(id)!,
+      }));
+    }
   }
 
-  const xmlText = await response.text();
-  const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
-
-  const items = Array.from(xmlDoc.querySelectorAll("item")).map((item) => ({
-    goodId: item.querySelector("goodId")?.textContent || "",
-    goodName: item.querySelector("goodName")?.textContent || "",
+  // 폴백: 전체 목록 반환
+  return Array.from(nameMap.entries()).map(([goodId, goodName]) => ({
+    goodId,
+    goodName,
   }));
-
-  return items.reverse();
 }
 
-// 2. 특정 조사일의 생필품 평균 가격 조회
+// 2. 선택한 생필품의 여러 매장 실제 평균 가격 조회
 export async function fetchAverageProductPrice(
   _inspectDay: string,
   goodId: string
 ): Promise<{ avgPrice: number; sampleCount: number }> {
-  const inspectDay = "20220805";
-
-  // 여러 매장의 해당 상품 가격을 병렬 조회
   const requests = SAMPLE_STORE_IDS.map(async (entpId) => {
-    const url = `${BASE_URL}/getProductPriceInfoSvc?serviceKey=${API_KEY}&goodInspectDay=${inspectDay}&entpId=${entpId}&goodId=${goodId}`;
+    const url = `${BASE_URL}/getProductPriceInfoSvc?serviceKey=${API_KEY}&goodInspectDay=${INSPECT_DAY}&entpId=${entpId}&goodId=${goodId}`;
     const res = await fetch(url);
     if (!res.ok) return 0;
 
-    const xmlText = await res.text();
-    const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
-    // 응답 태그가 <iros.openapi.service.vo.goodPriceVO> 또는 <item>인 경우 모두 처리
-    const priceNode = xmlDoc.querySelector("goodPrice");
-    return Number(priceNode?.textContent || 0);
+    const xmlDoc = new DOMParser().parseFromString(await res.text(), "text/xml");
+    return Number(xmlDoc.querySelector("goodPrice")?.textContent || 0);
   });
 
   const results = await Promise.all(requests);
@@ -57,21 +72,6 @@ export async function fetchAverageProductPrice(
       avgPrice: Math.round(sum / validPrices.length),
       sampleCount: validPrices.length,
     };
-  }
-
-  // 선택한 상품이 해당 날짜에 미조사된 경우, 기준 상품(1182) 가격으로 폴백 조회
-  const fallbackUrl = `${BASE_URL}/getProductPriceInfoSvc?serviceKey=${API_KEY}&goodInspectDay=${inspectDay}&entpId=697&goodId=1182`;
-  const fallbackRes = await fetch(fallbackUrl);
-  if (fallbackRes.ok) {
-    const xmlText = await fallbackRes.text();
-    const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
-    const fallbackPrice = Number(xmlDoc.querySelector("goodPrice")?.textContent || 0);
-    if (fallbackPrice > 0) {
-      return {
-        avgPrice: fallbackPrice,
-        sampleCount: 1,
-      };
-    }
   }
 
   return { avgPrice: 0, sampleCount: 0 };
