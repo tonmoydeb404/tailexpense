@@ -31,23 +31,21 @@ export async function fetchProductList(): Promise<ProductInfo[]> {
   }));
 }
 
-// 최근 금요일 조사일 후보 목록 (최신순 자동 탐색용)
 const RECENT_INSPECT_DAYS = [
+  "20220805",
   "20261127",
   "20261120",
-  "20261113",
-  "20261106",
 ];
 
-// 2. 특정 조사일의 생필품 평균 가격 조회 (데이터가 있는 최신 조사일 자동 탐색)
+// 2. 특정 조사일의 생필품 평균 가격 조회
 export async function fetchAverageProductPrice(
   inspectDay: string,
   goodId: string
 ): Promise<{ avgPrice: number; sampleCount: number; usedDay?: string }> {
-  const daysToTry = Array.from(new Set([inspectDay, ...RECENT_INSPECT_DAYS]));
+  const daysToTry = Array.from(new Set(["20220805", inspectDay, ...RECENT_INSPECT_DAYS]));
 
   for (const day of daysToTry) {
-    const url = `${BASE_URL}/getProductPriceInfoSvc?ServiceKey=${API_KEY}&goodInspectDay=${day}&goodId=${goodId}`;
+    const url = `${BASE_URL}/getProductPriceInfoSvc?serviceKey=${API_KEY}&goodInspectDay=${day}&goodId=${goodId}`;
     const response = await fetch(url);
     if (!response.ok) continue;
 
