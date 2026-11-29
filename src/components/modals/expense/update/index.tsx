@@ -7,6 +7,7 @@ import { Form } from "~/components/ui/form";
 import { ResponsiveModal } from "~/components/ui/responsive-modal";
 import { useEditExpense } from "~/db/hooks/expense";
 import type { IExpense } from "~/types/expense";
+import { checkBudgetThreshold } from "~/utils/budget-alert";
 import Fields from "./fields";
 import { Schema, type SchemaType } from "./schema";
 
@@ -47,8 +48,9 @@ export const ExpenseUpdateModal = (props: Props) => {
         },
       },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           toast.success("Transaction updated!");
+          await checkBudgetThreshold(values.date);
           reset();
           onClose();
         },
@@ -72,13 +74,13 @@ export const ExpenseUpdateModal = (props: Props) => {
       open={!!data}
       onOpenChange={() => onClose()}
       footer={
-        <Button type="submit" disabled={isMutating}>
-          Create
+        <Button type="submit" form="expense-update-form" disabled={isMutating}>
+          Update
         </Button>
       }
     >
       <Form {...formOptions}>
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form id="expense-update-form" onSubmit={handleSubmit(onSubmit)}>
           <Fields />
         </form>
       </Form>
