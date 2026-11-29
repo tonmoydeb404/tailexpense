@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, XAxis } from "recharts";
 
 import { Card, CardContent } from "~/components/ui/card";
 import {
@@ -9,6 +9,7 @@ import {
 } from "~/components/ui/chart";
 import { useAppContext } from "~/contexts/app";
 import { useYearlyStats } from "~/db/hooks";
+import { BUDGET_LEVEL_COLOR, getBudgetLevel } from "~/utils/budget-alert";
 
 const chartConfig: ChartConfig = {
   budget: {
@@ -17,7 +18,7 @@ const chartConfig: ChartConfig = {
   },
   expense: {
     label: "Expense",
-    color: "var(--destructive)",
+    color: "var(--chart-2)",
   },
 };
 
@@ -30,6 +31,10 @@ const BudgetUsage = () => {
         month: item.month,
         budget: item.budgets / 100,
         expense: item.expenses / 100,
+        // 예산 소진율에 따라 지출 막대 색상 결정 (80% 주황, 100% 빨강)
+        level: getBudgetLevel(
+          item.budgets > 0 ? (item.expenses / item.budgets) * 100 : 0
+        ),
       }))
     : [];
 
@@ -55,7 +60,11 @@ const BudgetUsage = () => {
                 content={<ChartTooltipContent indicator="dashed" />}
               />
               <Bar dataKey="budget" fill="var(--color-budget)" radius={4} />
-              <Bar dataKey="expense" fill="var(--color-expense)" radius={4} />
+              <Bar dataKey="expense" fill="var(--color-expense)" radius={4}>
+                {report.map((entry) => (
+                  <Cell key={entry.month} fill={BUDGET_LEVEL_COLOR[entry.level]} />
+                ))}
+              </Bar>
             </BarChart>
           </ChartContainer>
         </CardContent>
