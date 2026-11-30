@@ -11,6 +11,9 @@ import { useAddExpense } from "~/db/hooks/expense";
 import { checkBudgetThreshold } from "~/utils/budget-alert";
 import Fields from "./fields";
 import { Schema, type SchemaType } from "./schema";
+import { CpiBanner } from "~/components/cpi-banner";
+
+
 
 const defaultValues: SchemaType = {
   amount: undefined as unknown as number,
@@ -25,6 +28,7 @@ export const ExpenseCreateModal = () => {
   const formOptions = useForm({ defaultValues, resolver: zodResolver(Schema) });
   const { handleSubmit, reset, watch } = formOptions;
   const currentAmount = Number(watch("amount")) || 0;
+  const currentDate = watch("date");
 
   const onSubmit: SubmitHandler<SchemaType> = async (values) => {
     const newAmountScaled = values.amount * 100;
@@ -66,7 +70,7 @@ export const ExpenseCreateModal = () => {
         <Form {...formOptions}>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Fields />
-            <PriceComparisonBox myAmount={currentAmount} />
+            <CpiBanner currentAmount={Number(currentAmount) || 0} targetDate={currentDate} />  
             <DialogFooter>
               <Button type="submit" disabled={isMutating}>
                 Create
