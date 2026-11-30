@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/kosis-api/:path*",
+      "destination": "https://kosis.kr/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
