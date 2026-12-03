@@ -5,3 +5,4 @@ export * from "./date-field";
 export * from "./month-field";
 export * from "./number-field";
 export * from "./text-field";
+export * from "./select-field";

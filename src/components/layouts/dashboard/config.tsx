@@ -1,8 +1,8 @@
 import {
   ArrowRightLeft,
-  Bell,
   Landmark,
   LayoutDashboard,
+  Repeat,
   Settings,
   Tag,
 } from "lucide-react";
@@ -25,9 +25,9 @@ export const generalLinks = [
     icon: Tag,
   },
   {
-    title: "Reminders",
-    url: paths.dashboard.reminders,
-    icon: Bell,
+    title: "Recurring",
+    url: paths.dashboard.recurring,
+    icon: Repeat,
   },
   {
     title: "Budgets",

@@ -2,9 +2,9 @@ import { createBrowserRouter } from "react-router";
 import DashboardLayout from "~/components/layouts/dashboard";
 import DashboardBudgetsPage from "~/pages/dashboard/budgets";
 import DashboardCategoriesPage from "~/pages/dashboard/categories";
-import DashboardExpenseRemindersPage from "~/pages/dashboard/expense-reminders";
 import DashboardExpensesPage from "~/pages/dashboard/expenses";
 import DashboardHomePage from "~/pages/dashboard/home";
+import DashboardRecurringPage from "~/pages/dashboard/recurring";
 import DashboardSettingsPage from "~/pages/dashboard/settings";
 import HomePage from "~/pages/home";
 
@@ -35,8 +35,8 @@ const routes = createBrowserRouter([
       },
 
       {
-        path: "reminders",
-        element: <DashboardExpenseRemindersPage />,
+        path: "recurring",
+        element: <DashboardRecurringPage />,
       },
       {
         path: "settings",

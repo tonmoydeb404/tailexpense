@@ -5,7 +5,7 @@ export const paths = {
     expenses: "/dashboard/expenses",
     categories: "/dashboard/categories",
     budgets: "/dashboard/budgets",
-    reminders: "/dashboard/reminders",
+    recurring: "/dashboard/recurring",
     settings: "/dashboard/settings",
   },
   github: "https://github.com/tonmoydeb404/tailexpense",
