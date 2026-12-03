@@ -80,7 +80,7 @@ export function ResponsiveModal(props: ResponsiveModalProps) {
             </DrawerDescription>
           )}
         </DrawerHeader>
-        <div className="px-4 pb-6">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">{children}</div>
         {footer && <DrawerFooter {...footerProps}>{footer}</DrawerFooter>}
       </DrawerContent>
     </Drawer>
