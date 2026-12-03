@@ -8,6 +8,7 @@ import { DialogFooter } from "~/components/ui/dialog";
 import { Form } from "~/components/ui/form";
 import { ResponsiveModal } from "~/components/ui/responsive-modal";
 import { useAddExpense } from "~/db/hooks/expense";
+import { useAddRecurringExpense } from "~/db/hooks/recurring-expense";
 import { checkBudgetThreshold } from "~/utils/budget-alert";
 import Fields from "./fields";
 import { Schema, type SchemaType } from "./schema";
@@ -20,37 +21,67 @@ const defaultValues: SchemaType = {
   category: "",
   date: new Date(),
   title: "",
+  isRecurring: false,
+  frequency: "MONTHLY",
+  endDate: null,
 };
 
 export const ExpenseCreateModal = () => {
   const [modal, setModal] = useState(false);
-  const { trigger, isMutating } = useAddExpense();
+  const { trigger: addExpense, isMutating: isAdding } = useAddExpense();
+  const { trigger: addRecurring, isMutating: isAddingRecurring } =
+    useAddRecurringExpense();
+  const isMutating = isAdding || isAddingRecurring;
   const formOptions = useForm({ defaultValues, resolver: zodResolver(Schema) });
   const { handleSubmit, reset, watch } = formOptions;
   const currentAmount = Number(watch("amount")) || 0;
   const currentDate = watch("date");
 
   const onSubmit: SubmitHandler<SchemaType> = async (values) => {
-    const newAmountScaled = values.amount * 100;
+    const { isRecurring, frequency, endDate, ...expense } = values;
+    const newAmountScaled = expense.amount * 100;
 
-    await trigger(
+    const onError = () => toast.error("Transaction creation failed");
+
+    if (isRecurring) {
+      await addRecurring(
+        {
+          title: expense.title,
+          category: expense.category,
+          amount: newAmountScaled,
+          frequency,
+          startDate: expense.date.toISOString(),
+          endDate: endDate ? endDate.toISOString() : null,
+        },
+        {
+          onSuccess: async () => {
+            toast.success("Recurring transaction created!");
+            await checkBudgetThreshold(expense.date);
+            reset(defaultValues);
+            setModal(false);
+          },
+          onError,
+        }
+      );
+      return;
+    }
+
+    await addExpense(
       {
-        ...values,
-        date: values.date.toISOString(),
+        ...expense,
+        date: expense.date.toISOString(),
         amount: newAmountScaled,
       },
       {
         onSuccess: async () => {
           toast.success("Transaction created!");
 
-          await checkBudgetThreshold(values.date);
+          await checkBudgetThreshold(expense.date);
 
           reset(defaultValues);
           setModal(false);
         },
-        onError: () => {
-          toast.error("Transaction creation failed");
-        },
+        onError,
       }
     );
   };
