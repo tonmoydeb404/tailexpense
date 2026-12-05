@@ -69,6 +69,7 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 | [#8](https://github.com/Kyeonghee109/tailexpense_OSS/pull/8) | 민경희 | Vercel 배포 오류 수정 (`pnpm-lock.yaml` 갱신) |
 | [#9](https://github.com/Kyeonghee109/tailexpense_OSS/pull/9) | 박주아 | KOSIS 소비자물가지수 API 연동 및 비교 배너 |
 | [#11](https://github.com/Kyeonghee109/tailexpense_OSS/pull/11) | 민경희 | 반복 지출 자동 기록 및 관리 화면, Reminders 삭제, 모바일 입력 창 스크롤 수정 |
+| [#12](https://github.com/Kyeonghee109/tailexpense_OSS/pull/12) | 민경희 | 연령대별 지출 비교 (KOSIS 가계동향조사·가계금융복지조사) |
 
 **변경·추가된 주요 파일**
 
