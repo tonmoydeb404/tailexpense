@@ -1,4 +1,5 @@
 import Header from "../common/header";
+import AgeComparison from "./sections/age-comparison";
 import BudgetUsage from "./sections/budget-usage";
 import ExpenseStats from "./sections/expense-stats";
 import MonthlyUsage from "./sections/monthly-usage";
@@ -26,6 +27,7 @@ const DashboardHomePage = (props: Props) => {
             </div>
           </div>
           <ExpenseStats />
+          <AgeComparison />
         </div>
         <div className="xl:col-span-4 2xl:col-span-3">
           <RecentSection />

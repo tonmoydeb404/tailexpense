@@ -36,7 +36,7 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 - **지출 관리:** 제목, 금액, 카테고리, 날짜로 지출을 등록·수정·삭제
 - **예산 관리:** 월 단위 예산 설정
 - **카테고리 관리:** 카테고리별 색상 지정
-- **지출 알림:** 예정된 지출과 정기 결제 등록, 완료 시 지출로 자동 기록
+- ~~**지출 알림(Reminders):** 예정된 지출과 정기 결제 등록, 완료 시 지출로 자동 기록~~ → 반복 지출 기능으로 대체하며 삭제 ([#11](https://github.com/Kyeonghee109/tailexpense_OSS/pull/11))
 - **대시보드:** 월별 예산·잔액·지출 요약, 도넛 차트, 연간 예산 대비 지출 막대 차트
 - **로컬 저장:** 서버 없이 브라우저 IndexedDB에 데이터 저장
 - **다크 모드 및 반응형 UI**
@@ -50,6 +50,14 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 - **물가지수 vs 내 소비지수 비교 (KOSIS API)**
   - 지출 등록 창에서 통계청 KOSIS 소비자물가지수를 품목별로 보여줍니다.
   - 물가 변동률과 내 지출 변동률을 비교해 안내합니다.
+- **반복 지출 자동 기록**
+  - 지출 등록 시 "Repeat this expense"를 선택하면 매일·매주·매월·매년 주기로 자동 기록됩니다. 종료일도 지정할 수 있습니다.
+  - 대시보드에 들어올 때, 1시간마다, 탭으로 돌아올 때 날짜가 된 지출을 자동으로 추가합니다.
+  - Recurring 메뉴에서 반복 지출 목록을 보고 수정·일시정지·재개·삭제할 수 있습니다.
+- **연령대별 지출 비교 (KOSIS API)**
+  - Settings에서 연령대(20s~70+)를 고르면 대시보드에 또래 평균과 이번 달 내 지출을 비교한 그래프가 나옵니다.
+  - 20대·30대는 통계청 가계금융복지조사(연간), 40대 이상은 가계동향조사(분기)를 사용합니다. 가구당 금액을 평균 가구원 수로 나눠 1인당으로 비교합니다.
+  - 그래프에 통계 기준 시점(예: 2025 annual, Q3 2026)과 통계청 갱신일을 표시합니다.
 
 ## 🔧 주요 변경 사항
 
@@ -60,6 +68,7 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 | [#7](https://github.com/Kyeonghee109/tailexpense_OSS/pull/7) | 민경희 | 예산 임계치 알림 및 대시보드 경고 색상, 지출 수정 저장 버그 수정 |
 | [#8](https://github.com/Kyeonghee109/tailexpense_OSS/pull/8) | 민경희 | Vercel 배포 오류 수정 (`pnpm-lock.yaml` 갱신) |
 | [#9](https://github.com/Kyeonghee109/tailexpense_OSS/pull/9) | 박주아 | KOSIS 소비자물가지수 API 연동 및 비교 배너 |
+| [#11](https://github.com/Kyeonghee109/tailexpense_OSS/pull/11) | 민경희 | 반복 지출 자동 기록 및 관리 화면, Reminders 삭제, 모바일 입력 창 스크롤 수정 |
 
 **변경·추가된 주요 파일**
 
@@ -69,6 +78,9 @@ TailExpense OSS는 오픈소스 가계부 앱 [TailExpense](https://github.com/t
 - `src/api/kosis-api.ts`, `src/components/cpi-banner.tsx`: KOSIS 물가지수 조회와 비교 배너
 - `src/api/price-api.ts`, `src/components/price-comparison-box.tsx`: 공공데이터 생필품 가격 조회
 - `vercel.json`, `vite.config.ts`: KOSIS API 프록시 설정
+- `src/db/services/recurring-expense.ts`, `src/hooks/use-recurring-scheduler.ts`: 반복 지출 저장과 자동 기록 스케줄러
+- `src/pages/dashboard/recurring`, `src/components/modals/recurring`: 반복 지출 관리 화면
+- `src/api/kosis-household-api.ts`, `src/pages/dashboard/home/sections/age-comparison.tsx`: 연령대별 지출 통계 조회와 비교 그래프
 
 ## 🚀 실행 방법
 
@@ -123,7 +135,7 @@ React 19, TypeScript, Vite, Tailwind CSS 4, Radix UI, Recharts, React Hook Form 
 
 | 이름 | 역할 |
 |---|---|
-| 민경희 | 예산 임계치 알림 기능, 배포 및 환경 구축 |
+| 민경희 | 예산 임계치 알림, 반복 지출, 연령대별 지출 비교, 배포 및 환경 구축 |
 | 박주아 | 공공데이터·KOSIS API 연동 |
 
 ## 📄 License

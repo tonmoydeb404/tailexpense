@@ -11,6 +11,7 @@ import {
   CardHeader,
 } from "~/components/ui/card";
 import { Form } from "~/components/ui/form";
+import { ageGroupLabel } from "~/api/kosis-household-api";
 import { useAppContext } from "~/contexts/app";
 import Fields from "./fields";
 import { Schema, type SchemaType } from "./schema";
@@ -18,20 +19,22 @@ import { Schema, type SchemaType } from "./schema";
 type Props = {};
 
 const PersonalInfoSection = (_props: Props) => {
-  const { currency, name, saveData } = useAppContext();
+  const { currency, name, ageGroup, saveData } = useAppContext();
 
   const defaultValues = useMemo<SchemaType>(
     () => ({
       name: name || "",
       currency: currency || "",
+      // 선택지에 없는 값(예: 이전 버전 값)은 미선택으로 표시
+      ageGroup: ageGroupLabel(ageGroup) ? ageGroup : null,
     }),
-    [name, currency]
+    [name, currency, ageGroup]
   );
   const formOptions = useForm({ defaultValues, resolver: zodResolver(Schema) });
   const { handleSubmit, reset, formState } = formOptions;
 
   const onSubmit: SubmitHandler<SchemaType> = (values) => {
-    saveData(values);
+    saveData({ ...values, ageGroup: values.ageGroup || null });
     toast.success("Personal info updated");
   };
 

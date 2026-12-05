@@ -1,4 +1,9 @@
-import { RHFComboField, RHFTextField } from "~/components/common/rhf";
+import { AGE_GROUP_OPTIONS } from "~/api/kosis-household-api";
+import {
+  RHFComboField,
+  RHFSelectField,
+  RHFTextField,
+} from "~/components/common/rhf";
 import { Label } from "~/components/ui/label";
 import countries from "~/data/countries.json";
 
@@ -29,6 +34,21 @@ const Fields = (props: Props) => {
           emptyPlaceholder="Currency not found"
           queryPlaceholder="Search for currency"
         />
+      </div>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-y-2 gap-x-2 mb-4 sm:mb-5">
+        <Label className="inline-block font-normal min-w-[110px]">
+          Age Group:{" "}
+        </Label>
+        <div className="flex-1">
+          <RHFSelectField
+            name="ageGroup"
+            placeholder="Select your age group"
+            options={AGE_GROUP_OPTIONS.map((g) => ({
+              label: g.label,
+              value: g.code,
+            }))}
+          />
+        </div>
       </div>
     </>
   );
