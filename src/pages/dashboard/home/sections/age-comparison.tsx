@@ -203,24 +203,30 @@ const AgeComparison = () => {
                 </p>
                 <ChartContainer
                   config={categoryConfig}
-                  className={categoryData.length > 8 ? "h-[280px] w-full" : "h-[240px] w-full"}
+                  className="w-full aspect-auto"
+                  style={{ height: categoryData.length * 44 + 48 }}
                 >
-                  <BarChart data={categoryData} margin={{ bottom: 40 }}>
-                    <CartesianGrid vertical={false} />
+                  <BarChart
+                    data={categoryData}
+                    layout="vertical"
+                    margin={{ left: 0, right: 8 }}
+                    barGap={2}
+                  >
+                    <CartesianGrid horizontal={false} />
                     <XAxis
+                      type="number"
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={compact}
+                      fontSize={11}
+                    />
+                    <YAxis
+                      type="category"
                       dataKey="name"
                       tickLine={false}
                       axisLine={false}
                       interval={0}
-                      angle={-35}
-                      textAnchor="end"
-                      fontSize={11}
-                    />
-                    <YAxis
-                      tickLine={false}
-                      axisLine={false}
-                      width={40}
-                      tickFormatter={compact}
+                      width={130}
                       fontSize={11}
                     />
                     <ChartTooltip
@@ -236,8 +242,8 @@ const AgeComparison = () => {
                       }
                     />
                     <ChartLegend content={<ChartLegendContent />} verticalAlign="top" />
-                    <Bar dataKey="mine" fill="var(--color-mine)" radius={3} />
-                    <Bar dataKey="all" fill="var(--color-all)" radius={3} />
+                    <Bar dataKey="mine" fill="var(--color-mine)" radius={3} barSize={12} />
+                    <Bar dataKey="all" fill="var(--color-all)" radius={3} barSize={12} />
                   </BarChart>
                 </ChartContainer>
                 {/* TODO: 카테고리 ↔ KOSIS 매핑이 추가되면 spendingIndexes 로 내 카테고리 지출을 합산해 막대 추가 */}

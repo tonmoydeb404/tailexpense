@@ -80,7 +80,7 @@ export const deleteRecurringExpense = async (id: string) => {
 /**
  * Creates an expense for every occurrence of every active rule whose
  * date has arrived, then advances each rule's nextDate.
- * Returns the number of expenses created.
+ * Returns the dates (ISO) of the expenses created.
  */
 export const applyDueRecurringExpenses = async (now: Date = new Date()) => {
   const db = await getDB();
@@ -89,7 +89,7 @@ export const applyDueRecurringExpenses = async (now: Date = new Date()) => {
   const expenses = tx.objectStore("expenses");
 
   const endOfToday = startOfDay(addDays(now, 1)).getTime() - 1;
-  let created = 0;
+  const createdDates: string[] = [];
 
   for (const rule of await rules.getAll()) {
     if (!rule.isActive) continue;
@@ -113,11 +113,11 @@ export const applyDueRecurringExpenses = async (now: Date = new Date()) => {
         date: next.toISOString(),
         recurringId: rule._id,
       });
+      createdDates.push(next.toISOString());
       rule.lastAppliedDate = next.toISOString();
       next = getNextOccurrence(next, rule.frequency, anchor);
       changed = true;
       count++;
-      created++;
     }
 
     if (changed) {
@@ -131,5 +131,5 @@ export const applyDueRecurringExpenses = async (now: Date = new Date()) => {
   }
 
   await tx.done;
-  return created;
+  return createdDates;
 };

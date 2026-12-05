@@ -1,5 +1,6 @@
 import useSWR, { mutate } from "swr";
 import useSWRMutationWithDefault from "~/hooks/use-swr-mutation-with-default";
+import { checkBudgetThreshold } from "~/utils/budget-alert";
 import {
   applyDueRecurringExpenses,
   createRecurringExpense,
@@ -14,16 +15,32 @@ const KEY = "recurring_expenses";
 export const revalidateRecurring = () =>
   mutate((key) => Array.isArray(key) && (key[0] === KEY || key[0] === "expenses"));
 
-/** Runs the scheduler and refreshes every view that shows expenses. */
+/**
+ * Runs the scheduler, refreshes every view that shows expenses and
+ * checks the budget of each month that received new expenses.
+ * Returns the number of expenses created.
+ */
 export const runRecurringScheduler = async () => {
-  const created = await applyDueRecurringExpenses();
-  if (created > 0) {
-    // reports/budgets may also derive from expenses: revalidate everything
-    await mutate(() => true);
-  } else {
+  const createdDates = await applyDueRecurringExpenses();
+  if (createdDates.length === 0) {
     await revalidateRecurring();
+    return 0;
   }
-  return created;
+
+  // reports/budgets may also derive from expenses: revalidate everything
+  await mutate(() => true);
+
+  // one budget check per affected month (YYYY-MM, local time)
+  const months = new Map<string, Date>();
+  createdDates.forEach((iso) => {
+    const d = new Date(iso);
+    months.set(`${d.getFullYear()}-${d.getMonth()}`, d);
+  });
+  for (const date of months.values()) {
+    await checkBudgetThreshold(date);
+  }
+
+  return createdDates.length;
 };
 
 export const useRecurringExpenses = () => {

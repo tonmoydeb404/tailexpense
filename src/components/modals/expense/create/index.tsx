@@ -55,8 +55,8 @@ export const ExpenseCreateModal = () => {
         },
         {
           onSuccess: async () => {
+            // budget check runs in the scheduler for the expenses it adds
             toast.success("Recurring transaction created!");
-            await checkBudgetThreshold(expense.date);
             reset(defaultValues);
             setModal(false);
           },
