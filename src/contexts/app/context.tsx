@@ -3,9 +3,14 @@ import { createContext, useContext } from "react";
 export interface IAppContext {
   name: string | null;
   currency: string | null;
+  ageGroup: string | null; // KOSIS 가구주 연령 코드 (G0~G9)
   isOnboarded: boolean;
   isLoading: boolean;
-  saveData: (props: { name: string; currency: string }) => void;
+  saveData: (props: {
+    name: string;
+    currency: string;
+    ageGroup?: string | null;
+  }) => void;
   updateDate: (value: string) => void;
   date: string;
 }
@@ -13,6 +18,7 @@ export interface IAppContext {
 export const defaultValue: IAppContext = {
   name: null,
   currency: null,
+  ageGroup: null,
   isOnboarded: false,
   isLoading: true,
   saveData: () => {},
