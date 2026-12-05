@@ -4,6 +4,7 @@ import ExpenseStats from "./sections/expense-stats";
 import MonthlyUsage from "./sections/monthly-usage";
 import RecentSection from "./sections/recent";
 import StatsSection from "./sections/stats";
+import { CpiComparisonChart } from "./sections/cpi-comparison-chart";
 
 type Props = {};
 
@@ -23,6 +24,7 @@ const DashboardHomePage = (props: Props) => {
             </div>
             <div className="col-span-12 lg:col-span-8">
               <BudgetUsage />
+              <CpiComparisonChart />
             </div>
           </div>
           <ExpenseStats />
